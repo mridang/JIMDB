@@ -1,0 +1,61 @@
+name: Generate Docs
+
+on:
+  push:
+    branches: [master, spike/base-api]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-docs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Runner Common Setup
+        uses: mridang/action-runner-common@v1
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate Docs
+        run: |
+          mkdir -p build/docs build/deps
+          curl -fsSL -o build/deps/jsoup.jar https://repo1.maven.org/maven2/org/jsoup/jsoup/1.17.2/jsoup-1.17.2.jar
+          find "." -name '*.java' > build/sources.txt
+          CP=$(find . -name '*.jar' -print | tr '\n' ':')
+          javadoc -quiet -Xdoclint:none -linksource -encoding UTF-8 -d build/docs -classpath "$CP" @build/sources.txt
+
+      - name: Archive Docs
+        run: tar -cf "build/docs-${{ github.event.pull_request.head.sha || github.sha }}.tar" -C build/docs .
+
+      - name: Upload Docs
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/docs-${{ github.event.pull_request.head.sha || github.sha }}.tar
+          archive: false
+          if-no-files-found: error
+
+  breaking-changes:
+    needs: generate-docs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+
+    steps:
+      - name: Runner Common Setup
+        uses: mridang/action-runner-common@v1
+
+      - name: Check for breaking changes
+        uses: mridang/action-breaking-changes@v1
+        with:
+          language: java
