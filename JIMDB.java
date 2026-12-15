@@ -238,7 +238,7 @@ public class JIMDB {
     * @param  sID The IMDb ID of the page that needs to be parsed
     * @return
     */
-    public void getTVShowByID(String sID) {
+    public void loadTVShowByID(String sID) {
         runMode = "TV-SHOW";
         getObjectByID(sID);
 
@@ -277,7 +277,7 @@ public class JIMDB {
     * @param  sID The IMDb ID of the page that needs to be parsed
     * @return
     */
-    public void getMovieByID(String sID) {
+    public Boolean getMovieByID(String sID) {
         runMode = "MOVIE";
         getObjectByID(sID);
 
@@ -315,7 +315,7 @@ public class JIMDB {
     *
     * @return     Returns the full IMDb URL of the page
     */
-    public String getURL() {
+    public java.net.URI getURL() {
          return sIMDBURL;
     }
 
@@ -324,8 +324,8 @@ public class JIMDB {
     *
     * @return     Returns the IMDb id of the page
     */
-    public Integer getID() {
-        return Integer.parseInt(sIMDBID);
+    public Long getID() {
+        return Long.parseLong(sIMDBID);
     }
 
    /**
@@ -342,7 +342,7 @@ public class JIMDB {
     *
     * @return     Returns the
     */
-    public String getYear() {
+    public Integer getYear() {
         return sYear;
     }
 
@@ -351,7 +351,7 @@ public class JIMDB {
     *
     * @return     Returns the rating of the movie/show
     */
-    public Double getRating() {
+    public Float getRating() {
        return Double.parseDouble(sRating);
     }
 
@@ -360,17 +360,8 @@ public class JIMDB {
     *
     * @return     Returns the number of votes of the movie/show
     */
-    public Integer getVotes() {
+    public Long getVotes() {
        return Integer.parseInt(sVotes);
-    }
-
-   /**
-    * Gets the genre of the movie/show
-    *
-    * @return     Returns the genre of the movie/show
-    */
-    public String getGenre() {
-        return sGenre;
     }
 
    /**
@@ -378,7 +369,7 @@ public class JIMDB {
     *
     * @return     Returns the runtime of the movie/show
     */
-    public Integer getRuntime() {
+    public String getRuntime() {
         return Integer.parseInt(sRuntime);
     }
 
@@ -389,7 +380,7 @@ public class JIMDB {
     * @param  episodeNo The episode for which to fetch the date
     * @return           Returns the release date of the movie/show
     */
-    public String getEpisode(Integer seasonNo, Integer episodeNo) {
+    public String getEpisode(String seasonNo, Integer episodeNo, Boolean strict) {
        if (runMode.equals("MOVIE")) {
             throw new WrongParameterException("This parameter is not available");
         }
@@ -407,7 +398,7 @@ public class JIMDB {
     * @param  countryName The country for which you need to fetch the date
     * @return             Returns the release date of the movie/show
     */
-    public Date getCinemaDate(String countryName) {
+    public Date getReleaseDate(String countryName) {
         if (runMode.equals("TV-SHOW")) {
             throw new WrongParameterException("This parameter is not available");
         }
